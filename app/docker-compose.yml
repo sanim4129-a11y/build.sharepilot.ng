@@ -1,0 +1,23 @@
+version: "3.8"
+services:
+  sandbox:
+    image: docker.io/crewai/sandbox:latest
+    container_name: crewai_sandbox
+    # sandbox may require privileged to function in some setups
+    privileged: true
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: coding_crew_api
+    depends_on:
+      - sandbox
+    # IMPORTANT: Mount docker socket so API can spawn containers/sandbox resources.
+    # This exposes the host Docker daemon to the container; only do this on trusted hosts.
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    restart: unless-stopped

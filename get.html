@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Basic Git & GitHub Commands</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+    h1, h2 {
+      color: #2c3e50;
+    }
+    .command-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    .command-table th, .command-table td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+    }
+    .command-table th {
+      background-color: #34495e;
+      color: #fff;
+    }
+    .command-table td {
+      background-color: #ecf0f1;
+    }
+    pre {
+      background-color: #2d3436;
+      color: #dfe6e9;
+      padding: 10px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Basic Git & GitHub Commands</h1>
+    <p>This page lists the essential Git commands for working locally in VS Code and pushing/pulling changes from GitHub.</p>
+
+    <h2>1. Initialize Repository</h2>
+    <pre>git init</pre>
+    <p>Start a new Git repository locally.</p>
+
+    <h2>2. Stage Changes</h2>
+    <pre>git add file.txt
+git add .</pre>
+    <p>Add files to the staging area before committing.</p>
+
+    <h2>3. Commit Changes</h2>
+    <pre>git commit -m "Describe your changes"</pre>
+    <p>Save a snapshot of staged changes.</p>
+
+    <h2>4. Link GitHub Repository</h2>
+    <pre>git remote add origin https://github.com/username/repo.git</pre>
+    <p>Connect your local repo to GitHub.</p>
+
+    <h2>5. Pull Changes</h2>
+    <pre>git pull origin main</pre>
+    <p>Fetch the latest changes from GitHub to your local repo.</p>
+
+    <h2>6. Push Changes</h2>
+    <pre>git push origin main</pre>
+    <p>Upload your commits to GitHub.</p>
+
+    <h2>7. Clone Repository</h2>
+    <pre>git clone https://github.com/username/repo.git</pre>
+    <p>Download a full repository from GitHub to your computer.</p>
+
+    <h2>Quick Reference Table</h2>
+    <table class="command-table">
+      <tr>
+        <th>Action</th>
+        <th>Command</th>
+        <th>Local / GitHub</th>
+        <th>Purpose</th>
+      </tr>
+      <tr>
+        <td>Initialize repo</td>
+        <td>git init</td>
+        <td>Local</td>
+        <td>Start a Git project</td>
+      </tr>
+      <tr>
+        <td>Stage changes</td>
+        <td>git add</td>
+        <td>Local</td>
+        <td>Prepare files to commit</td>
+      </tr>
+      <tr>
+        <td>Commit changes</td>
+        <td>git commit</td>
+        <td>Local</td>
+        <td>Save a snapshot</td>
+      </tr>
+      <tr>
+        <td>Link GitHub</td>
+        <td>git remote add origin</td>
+        <td>Local → GitHub</td>
+        <td>Connect local repo to GitHub</td>
+      </tr>
+      <tr>
+        <td>Pull changes</td>
+        <td>git pull</td>
+        <td>GitHub → Local</td>
+        <td>Get latest updates</td>
+      </tr>
+      <tr>
+        <td>Push changes</td>
+        <td>git push</td>
+        <td>Local → GitHub</td>
+        <td>Upload commits</td>
+      </tr>
+      <tr>
+        <td>Clone repository</td>
+        <td>git clone</td>
+        <td>GitHub → Local</td>
+        <td>Copy repo to your computer</td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>
