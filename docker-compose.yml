@@ -1,23 +1,29 @@
 version: "3.8"
 services:
   sandbox:
-    image: docker.io/crewai/sandbox:latest
+    image: docker.io/crewai/sandbox:0.28.2
     container_name: crewai_sandbox
-    # sandbox may require privileged to function in some setups
     privileged: true
     restart: unless-stopped
+    environment:
+      - SANDBOX_ENV=production
 
   api:
     build: .
     container_name: coding_crew_api
     depends_on:
       - sandbox
-    # IMPORTANT: Mount docker socket so API can spawn containers/sandbox resources.
-    # This exposes the host Docker daemon to the container; only do this on trusted hosts.
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     ports:
       - "3000:3000"
     env_file:
       - .env
+    environment:
+      - CREWAI_SANDBOX_URL=http://sandbox:8000
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

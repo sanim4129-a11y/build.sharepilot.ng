@@ -5,7 +5,7 @@ import threading
 import uuid
 import time
 from typing import Optional, Dict, Any
-from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
@@ -39,6 +39,7 @@ def load_llm(provider: str, model: str):
     Import provider modules lazily to avoid missing-import crashes if a provider wasn't installed.
     """
     provider = (provider or "").lower()
+    
     if provider == "openai":
         from langchain_openai import ChatOpenAI
         return ChatOpenAI(model=model, temperature=0.2)
@@ -57,12 +58,17 @@ def load_llm(provider: str, model: str):
         from langchain_openai import ChatOpenAI
         base = os.getenv("DEEPSEEK_API_BASE", "https://api.deepseek.com/v1")
         key = os.getenv("DEEPSEEK_API_KEY")
-        return ChatOpenAI(model=model, openai_api_base=base, openai_api_key=key, temperature=0.2)
+        return ChatOpenAI(
+            model=model, 
+            base_url=base,
+            api_key=key,
+            temperature=0.2
+        )
 
     raise ValueError(f"Unsupported LLM provider '{provider}'.")
 
 
-def build_coding_crew(llm):
+def build_coding_crew(llm, user_request: str):
     """
     Build Crew with three agents:
       - Architect: plans (no execution)
@@ -106,7 +112,7 @@ def build_coding_crew(llm):
             "Analyze the user's request: '{user_request}'. "
             "Produce a detailed Design and Implementation Plan in Markdown, including functions, classes, "
             "data structures, and dependencies required."
-        ),
+        ).format(user_request=user_request),
         agent=architect,
         expected_output="Markdown plan",
     )
@@ -135,9 +141,9 @@ def build_coding_crew(llm):
         agents=[architect, developer, qa],
         tasks=[task_plan, task_develop, task_verify],
         process=Process.sequential,
-        verbose=False,
+        verbose=verbose_flag,
     )
-    return crew, task_plan
+    return crew
 
 
 def run_crew_job(job_id: str, user_request: str, provider: str, model: str):
@@ -159,9 +165,7 @@ def run_crew_job(job_id: str, user_request: str, provider: str, model: str):
             jobs[job_id]["error"] = f"LLM init error: {str(e)}"
         return
 
-    crew, task_plan = build_coding_crew(llm)
-    # inject user request
-    task_plan.description = task_plan.description.format(user_request=user_request)
+    crew = build_coding_crew(llm, user_request)
 
     try:
         # kickoff may be long-running; it will execute Developer/QA code using CrewAI sandbox
@@ -191,7 +195,7 @@ def submit_job(req: RunRequest):
         raise HTTPException(status_code=400, detail="user_request is required")
 
     provider = (req.provider or os.getenv("LLM_PROVIDER", "openai")).lower()
-    model = req.model or os.getenv("LLM_MODEL", "gpt-4.1-mini")
+    model = req.model or os.getenv("LLM_MODEL", "gpt-4")
 
     job_id = str(uuid.uuid4())
     with jobs_lock:
@@ -205,7 +209,11 @@ def submit_job(req: RunRequest):
         }
 
     # start background thread
-    thread = threading.Thread(target=run_crew_job, args=(job_id, req.user_request, provider, model), daemon=True)
+    thread = threading.Thread(
+        target=run_crew_job, 
+        args=(job_id, req.user_request, provider, model), 
+        daemon=True
+    )
     thread.start()
 
     return {"job_id": job_id, "status": "queued"}
@@ -244,3 +252,8 @@ def get_result(job_id: str):
 @app.get("/")
 def root():
     return {"status": "ready", "info": "POST /run with JSON {user_request, provider?, model?} -> returns job_id"}
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy", "timestamp": time.time()}
